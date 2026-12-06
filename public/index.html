@@ -1590,8 +1590,13 @@ function pressedDraw(opts){
   import { mountSheets } from './sheets-gl.js';
   import { mountLeaderPipe } from './pipe-gl.js';
   /* the project leader, in the discs' material; without WebGL2 the dotted line stays */
-  if(innerWidth>900){ const lp=mountLeaderPipe(document.getElementById('leader-gl')); if(lp){ window.__leaderPipe=lp; document.querySelector('.panel').classList.add('pipe');
+  /* mounted the first time the window is wide enough, at load or on a later widen (a browser
+     sidebar closed after load), so a page that opened narrow does not keep the dots */
+  let pipeTried=false;
+  function mountPipe(){ if(pipeTried||innerWidth<=900) return; pipeTried=true;
+    const lp=mountLeaderPipe(document.getElementById('leader-gl')); if(lp){ window.__leaderPipe=lp; document.querySelector('.panel').classList.add('pipe');
     if(leadFor>=0) lead(leadFor,false); } }   /* the first row was measured before this module ran */
+  mountPipe(); if(!pipeTried) addEventListener('resize',mountPipe,{passive:true});
   /* TWELVE. The leftmost column of the sixteen sat under the wall by design and the wall
      grew into it; those four are gone, and the rest are fitted right of the wall's furthest
      reach at whatever window this is (see sheets-gl.js). */
