@@ -6,18 +6,18 @@
  *     <site-mark href="/"></site-mark>   the mark as the way home
  *
  * It stands alone at the head's left: the mark carries the name. The mark is
- * her signature, jazlynn in a brush pen, drawn in the sign lab. Two files,
+ * her smile, a face she drew in one line (2026-12-05; the brush signature before it). Two files,
  * ink for paper and paper for charcoal, both in the DOM so the swap is instant. Loaded
  * from the head so it paints styled without a flash. Keep the tag empty.
  * ========================================================================= */
 (function () {
   'use strict';
-  /* the mark is her signature, drawn with a brush pen in the sign lab. Two files, ink for
+  /* the mark is her smile, outline only at the drawing's own line. Two files, ink for
      paper and paper for charcoal, both in the DOM so the mode swap is instant. */
   var script = document.currentScript;
   var base = script && script.src ? new URL('.', script.src).href : new URL('.', document.baseURI).href;
   function img(id, file) {
-    return '<img class="sm-' + id + '" src="' + base + file + '?v=ox1" alt="" aria-hidden="true" draggable="false">';
+    return '<img class="sm-' + id + '" src="' + base + file + '?v=smile1" alt="" aria-hidden="true" draggable="false">';
   }
   if (!document.getElementById('site-mark-styles')) {
     var st = document.createElement('style');
@@ -52,7 +52,8 @@
   }
   function markup(el) {
     var href = el.getAttribute('href');
-    var inner = img('ink', 'jaz-signature.svg') + img('paper', 'jaz-signature-paper.svg');
+    /* the smile, drawn by her 2026-12-05: outline only, the drawing's own line, ink on paper and paper on charcoal */
+    var inner = img('ink', 'jaz-smile.png') + img('paper', 'jaz-smile-paper.png');
     /* four facts, four rows: what she does, where she is, where she was, where she studies */
     var blurb = '<p class="sm-blurb"><b><span style="color:#A99939">Design engineer</span> who creates <span style="color:#A99939">charming products</span></b>' +
       '<span>Prev @ Manus AI, Lovable</span>' +
