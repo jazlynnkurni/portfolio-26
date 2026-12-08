@@ -177,7 +177,7 @@ nav a:hover{color:var(--touch)}
 .hero{position:sticky;top:0;overflow:visible;z-index:0}
 .hero .stack,#sheets{will-change:opacity,transform}
 body>.pushing{transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.work{position:relative;z-index:2;background:var(--paper)}
+.work{position:relative;z-index:3;background:var(--paper)}   /* one above the wall, so the floating card's shadow falls over it instead of being cut at the seam */
 /* the cap is short and eased: a long linear ramp read as a white block sliding up the
    hero. Half the height, and most of the fade happens in its lower third. */
 .work::before{content:"";position:absolute;left:0;right:0;top:-110px;height:110px;pointer-events:none;
@@ -341,14 +341,8 @@ html.foot-in .hero-foot::before{opacity:0}
 .leader-yr{position:absolute;font:500 12px var(--jak);letter-spacing:.03em;color:var(--ink3);transform:translate(-100%,-50%);
   opacity:0;transition:opacity .2s ease .16s;pointer-events:none;white-space:nowrap}
 .rows.hot~.leader{opacity:1}.rows.hot~.leader-yr{opacity:1}
-/* THE LEADER IS VELLUM NOW (pipe-gl.js): a thin pipe in the discs' own frosted material, sage then mauve
-   down the list. The canvas hangs 40px past the panel and is screened onto the page (multiplied in light),
-   so where it holds no pipe it changes nothing. The dotted SVG stays as the fallback without WebGL. */
-.leader-gl{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);pointer-events:none;
-  mix-blend-mode:screen;opacity:0;transition:opacity .16s ease}
-html:not([data-theme="dark"]) .leader-gl{mix-blend-mode:multiply}
-.rows.hot~.leader-gl{opacity:1}
-.panel.pipe .leader{display:none}
+/* no line and no year between the title and the card (her call): the card carries the link on its own depth */
+.leader,.leader-yr{display:none}
 .rows{list-style:none;margin:0;padding:0}
 .rows a{display:inline-block;padding:2px 0;text-decoration:none;font:300 44px/1.15 var(--hel);letter-spacing:-.015em;
   color:var(--ink);transition:color .18s ease}
@@ -370,10 +364,15 @@ html:not([data-theme="dark"]) .leader-gl{mix-blend-mode:multiply}
    does. The press turns each recording's canvas into paper, so plate and picture read as
    one surface and nothing is cropped, zoomed or stretched. The caption is a row under the
    plate, never on it. */
-.preview{position:sticky;top:96px;border-radius:20px;padding:12px;
-  background:var(--plate);outline:1px solid var(--outline);outline-offset:-1px;
+.preview{position:sticky;top:96px;margin-bottom:-72px;   /* the card never sets the list's height: the wall heading sits the same 96px under the last title at every width */
+  border-radius:20px;padding:12px;
+  background:var(--plate);box-shadow:var(--float);
   opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .32s cubic-bezier(.22,1,.36,1)}
-.preview .stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:var(--plate)}
+/* THE FLOATING CARDS carry depth, not a hairline: a contact ring, a near shadow and a long soft one.
+   In dark the ring is the page's own outline and the long shadow goes to black. */
+:root{--float:0 0 0 1px rgba(20,23,27,.06),0 1px 2px -1px rgba(20,23,27,.06),0 2px 4px rgba(20,23,27,.04),0 12px 24px -8px rgba(20,23,27,.10),0 32px 64px -24px rgba(20,23,27,.20)}
+[data-theme="dark"]{--float:0 0 0 1px var(--outline),0 2px 4px rgba(0,0,0,.30),0 12px 24px -8px rgba(0,0,0,.45),0 32px 64px -24px rgba(0,0,0,.65)}
+.preview .stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#fff}   /* the cover's ground is pure white in both modes (her call) */
 [data-theme="dark"] .preview .stage{outline:1px solid var(--outline);outline-offset:-1px}
 .preview.show{opacity:1;transform:none}
 @media(max-width:900px){.rows a{font-size:32px}}
@@ -381,8 +380,18 @@ html:not([data-theme="dark"]) .leader-gl{mix-blend-mode:multiply}
 /* THE GOLDEN RULE: every card has the same padding on all four sides, so the recording is
    fitted to the stage, never the stage to the recording. Cover, not contain: a recording
    that is not 16:9 loses a sliver at its edges rather than leaving a gap. */
-.preview video,.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.preview video.on,.preview img.on{display:block}
+.preview video,.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;visibility:hidden}
+.preview video.on,.preview img.on{z-index:2;opacity:1;visibility:visible}
+.preview video.was,.preview img.was{z-index:1;opacity:1;visibility:visible;transition:none}   /* the last clip that fully landed holds underneath until the next one lands */
+/* THE SWAP. Every clip stays stacked and the next one fades in on top, so the card never cuts
+   and never shows its white stage: the outgoing clip holds full for the first 100ms, by which
+   point the ease-out has the incoming nearly opaque, then fades under it. The incoming settles
+   from a 2px blur that hides the double image. Still the moment it lands. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .preview video,.preview img{transition:opacity 150ms cubic-bezier(.2,.8,.1,1) 100ms,visibility 0s linear 250ms}
+  .preview video.on,.preview img.on{transition:opacity 250ms cubic-bezier(.2,.8,.1,1),filter 250ms cubic-bezier(.2,.8,.1,1),visibility 0s}
+}
+.preview video.cut{object-fit:contain}   /* a cut-out laptop is shown whole on its ground, never cropped to the card */
 /* THE CLIPS WERE SHOT FOR ANOTHER SITE. They carry that site's beige ground baked in, so
    laid flat they would read as pasted cards. Multiplied into the plate the beige becomes
    this paper, the white of a phone screen becomes the plate, and only the pigment of the
@@ -394,10 +403,18 @@ html:not([data-theme="dark"]) .leader-gl{mix-blend-mode:multiply}
 
 /* the caption is a bar at the plate's foot, the old card's meta row: it never sits on the
    clip, and the clip is cropped only where the bar covers it */
-.pv-cap{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 8px 6px}
+.pv-cap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:14px 8px 6px}
+/* two caption layers share one cell, so the bar never changes size: the next project's text
+   comes in from the side the hand is moving toward while the last one leaves the other way */
+.pv-txt{grid-area:1/1;display:flex;flex-direction:column;gap:3px;min-width:0;opacity:0;visibility:hidden}
+.pv-txt.on{opacity:1;visibility:visible}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .pv-txt{transition:opacity 200ms cubic-bezier(.2,.8,.1,1),transform 200ms cubic-bezier(.2,.8,.1,1),visibility 0s linear 200ms}
+  .pv-txt.on{transition:opacity 250ms cubic-bezier(.2,.8,.1,1),transform 250ms cubic-bezier(.2,.8,.1,1),visibility 0s}
+}
 .pv-cap b{font:500 15px var(--jak);color:var(--ink)}
 .pv-cap i{font:500 11.5px var(--jak);font-style:normal;letter-spacing:.02em;color:var(--ink3);margin:1px 0 3px}
-.pv-cap span{font:300 12.5px/1.5 var(--hel);color:var(--ink2);max-width:36ch}
+.pv-cap span{font:300 12.5px/1.5 var(--hel);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line on every card */
 @media(max-width:900px){.panel{grid-template-columns:1fr}.preview,.leader,.leader-yr,.leader-gl{display:none}}
 /* PHONES HAVE NO HOVER. The preview card only ever appears under a pointer, so below 900px each
    title carries its own poster card instead: the same plate, the same 12px inset on all four sides. */
@@ -607,8 +624,9 @@ html.sheet-open .sheet-tabs{opacity:1;transform:none;pointer-events:auto}
 /* ---------- the wall, at the foot of the home: the latest marks, and the way to leave one ---------- */
 .marks{position:relative;z-index:2;background:var(--paper);padding:40px 0 72px}
 .marks .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.marks h2{font:300 clamp(22px,2.6vw,30px)/1.2 var(--jak);   /* light, to sit with the thin project names above it; Jakarta still marks it as a new section */
-  letter-spacing:-.012em;margin:12px 0 0;max-width:22ch}
+.marks h2{font:300 44px/1.15 var(--hel);   /* the project names' own face and weight, so the two read as one voice */
+  letter-spacing:-.015em;margin:16px 0 0;max-width:22ch}   /* 40 + 40 + 16: 96px under the last title */
+@media(max-width:900px){.marks h2{font-size:32px}}@media(max-width:640px){.marks h2{font-size:26px}}   /* the project names' size at every width */
 .marks .go{font:500 13.5px var(--jak);color:var(--ink);text-decoration:none;border:1px solid var(--hair);border-radius:999px;padding:10px 16px;transition:background .16s ease,color .16s ease,border-color .16s ease;white-space:nowrap}
 .marks .go:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .marks .belt{margin-top:28px;padding:14px 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -709,18 +727,17 @@ html.sheet-open .sheet-tabs{opacity:1;transform:none;pointer-events:auto}
     <ol class="rows" id="rows"></ol>
     <div class="preview" id="preview">
       <div class="stage"><video muted loop playsinline preload="none"></video><img alt=""></div>
-      <div class="pv-cap"><b id="pv-t"></b><i id="pv-r"></i><span id="pv-s"></span></div></div>
+      <div class="pv-cap"></div></div>
     <svg class="leader" id="leader" aria-hidden="true"><g class="leader-clip" id="leader-clip"><path id="leader-path" d=""/></g></svg>
     <span class="leader-yr" id="leader-yr" aria-hidden="true"></span>
-    <canvas class="leader-gl" id="leader-gl" aria-hidden="true"></canvas>
   </div>
 </div></section>
 
 <!-- THE WALL, AT THE FOOT. The gallery is the site's best interaction and it was behind a tab; the
      latest six marks are shown here, live, with the door to leave one. -->
 <section class="marks" id="marks"><div class="wrap">
-  <div class="head"><div><h2>Everyone has an artist inside of them.</h2></div>
-    <a class="go" href="/art-gallery.html">Leave your mark &rarr;</a></div>
+  <div class="head"><div><h2>Art Gallery</h2></div>
+    <a class="go" href="/art-gallery.html">Leave your mark</a></div>
   <div class="belt"><div class="row" id="marks-row"></div></div>
 </div></section>
 
@@ -1109,16 +1126,15 @@ document.querySelectorAll('canvas[data-lazy]').forEach(cv=>mount(cv,cv.dataset.l
 
 /* ---------- projects: rows, tags, hover preview ---------- */
 const PROJECTS=[
-  {n:'01',t:'Fostr',           y:'2026',cur:'internal platform and branding',tags:['0 → 1','Web'], role:'Founding design engineer', st:'Live',   s:'Building the brand, landing site and internal platform from 0 to 1',    href:'https://fostr.page/', ext:true, v:'/videos/work-fostr.mp4',   img:'/videos/work-fostr.jpg'},
-  {n:'02',t:'Halodoc',         y:'2026',cur:'product-centric internship and agentic prompting',tags:['AI','Mobile'], role:'Product designer', st:'Shipped to 20M+ users',                 s:'Designing the onboarding journey for AI Prescription on mobile',         href:'/soon.html?p=Halodoc',          v:'/videos/trim/work-halodoc.mp4', img:'/videos/trim/work-halodoc.jpg'},
-  {n:'03',t:'Conduit Commerce',y:'2026',cur:'project lead for B2B SaaS redesign',tags:['AI','Web'], role:'Product design lead', st:'Shipped',                 s:'Designing and shipping a B2B SaaS website for an AI-feature launch',     href:'/work/conduit-commerce.html',  v:'/videos/trim/work-conduit.mp4', img:'/videos/trim/work-conduit.jpg'},
-  {n:'04',t:'Second Self',     y:'2026',cur:'YHacks #1 winner for Personal AI Agent',tags:['Personal projects','AI'], role:'Design engineer', st:'YHacks \u201926, 1st place',                            s:'Building an AI agent that lives on your own Mac',                        href:'https://devpost.com/software/second-self-giwmxh', ext:true, v:'/videos/second-self.mp4', img:'/videos/second-self.jpg'},
-  {n:'05',t:'Manus AI',        y:'2025',cur:'we got acquired by meta during the process lol',tags:['AI','Web'], role:'Product designer', st:'Approved, in development',       s:'Designing an AI community platform to drive adoption',                   href:'/work/manus-ai.html',          v:'/videos/work-manus.mp4',   img:'/videos/work-manus.jpg'},
-  {n:'06',t:'Olive',           y:'2025',cur:'NYU Designathon winner',tags:['Personal projects','AI','Mobile'], role:'Product designer', st:'NYU UX Design-a-thon \u201925, 2nd place',                            s:'Designing an AI-powered carbon tracking app',                            href:'https://drive.google.com/file/d/15-mX_sIkPU_Ww4R1UueWG10Wv9CQbhEy/view', ext:true, v:'/videos/trim/work-olive.mp4', img:'/videos/trim/work-olive.jpg'},
-  {n:'07',t:'SomiaCX',         y:'2024',cur:'my first product design internship!!!',tags:['0 → 1','Mobile'], role:'Product designer', st:'0 to 1',                  s:'Architecting a unified UVP system for three financial subsidiaries',     href:'/work/somia-cx.html',          img:'/images/trim/work-somiacx.png'},
+  {n:'01',t:'Eden',            y:'2026',tags:['0 → 1','AI','Mobile'], role:'Founding design engineer', st:'0 to 1',                  s:'Designing the HUD interface and shipping the iOS companion app for smartglasses', href:'/work/eden.html',               v:'/videos/work-eden.mp4',  img:'/videos/work-eden.jpg'},
+  {n:'02',t:'Manus AI',        y:'2025',tags:['AI','Web'], role:'Product designer', st:'AI-powered infrastructure',       s:'Designing an AI community platform to drive adoption',                   href:'/work/manus-ai.html',          v:'/videos/trim/manus-hero.mp4', va:'/videos/work-manus-alpha', img:'/videos/work-manus-alpha.webp'},
+  {n:'03',t:'Second Self',     y:'2026',tags:['Personal projects','AI'], role:'Design engineer', st:'YHacks \u201926, 1st place',                            s:'Building an AI agent that lives on your own Mac',                        href:'https://devpost.com/software/second-self-giwmxh', ext:true, v:'/videos/second-self.mp4', img:'/videos/second-self.jpg'},
+  {n:'04',t:'Conduit Commerce',y:'2026',tags:['AI','Web'], role:'Product design lead', st:'Shipped',                 s:'Designing and shipping a B2B SaaS website for an AI-feature launch',     href:'/work/conduit-commerce.html',  v:'/videos/trim/conduit-hero.mp4', va:'/videos/work-conduit-alpha', img:'/videos/work-conduit-alpha.webp'},
+  {n:'05',t:'Olive',           y:'2025',tags:['Personal projects','AI','Mobile'], role:'Product designer', st:'NYU UX Design-a-thon \u201925, 2nd place',                            s:'Designing an AI-powered carbon tracking app',                            href:'https://drive.google.com/file/d/15-mX_sIkPU_Ww4R1UueWG10Wv9CQbhEy/view', ext:true, v:'/videos/trim/work-olive.mp4', img:'/videos/trim/work-olive.jpg'},
+  {n:'06',t:'SomiaCX',         y:'2024',tags:['0 → 1','Mobile'], role:'Product designer', st:'0 to 1',                  s:'Architecting a unified UVP system for three financial subsidiaries',     href:'/work/somia-cx.html',          img:'/images/trim/work-somiacx.png'},
 ];
 const rows=document.getElementById('rows'), tags=document.getElementById('tags');
-const pvT=document.getElementById('pv-t'), pvS=document.getElementById('pv-s'), pvR=document.getElementById('pv-r');
+const pvCap=document.querySelector('#preview .pv-cap'), pvTxt=[];   /* one caption layer per project, made the first time it shows */
 rows.innerHTML=PROJECTS.map((p,i)=>`<li data-i="${i}" data-tags="${p.tags.join('|')}">
   <a href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''}${p.cur?` data-cur="${p.cur}"`:''}>${p.t}${p.ext?' <span class="ext"><svg class="ext-arrow" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}</a><a class="m-card" href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''} tabindex="-1" aria-hidden="true"><span class="st"><img src="${p.img||''}" alt="" loading="lazy" decoding="async"></span><span class="cap"><b>${p.role}</b><i>${p.st}</i></span></a></li>`).join('');
 /* one axis a recruiter actually filters on: the role, the surface, the proof */
@@ -1129,24 +1145,66 @@ tags.innerHTML=['All',...ALL].map((t,i)=>`<button aria-pressed="${i===0}">${t}</
    screen until the new file arrived, so a fast hand saw the wrong case study. Each project gets
    its own element the first time it is pointed at, poster showing at once, and from then on a
    switch is a class toggle: nothing to load, nothing stale. */
+const SAFARI=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 const stage=document.querySelector('#preview .stage'); stage.innerHTML='';
 const players=[];
 function player(i){
   if(players[i]) return players[i]; const p=PROJECTS[i]; let el;
-  if(p.v){ el=document.createElement('video'); el.muted=true; el.loop=true; el.playsInline=true; el.preload='auto'; el.poster=p.img||''; el.src=p.v; }
+  if(p.v){ el=document.createElement('video'); el.muted=true; el.loop=true; el.playsInline=true; el.preload='auto'; el.poster=p.img||'';
+    /* a cut-out recording plays on the card's own white or black: Safari takes the HEVC, everyone else the WebM, the flat file if neither loads */
+    if(p.va){ el.classList.add('cut'); el.src=p.va+(SAFARI?'.mov':'.webm'); el.addEventListener('error',()=>{ el.src=p.v; el.load(); },{once:true}); } else el.src=p.v; }
   else { el=document.createElement('img'); el.src=p.img; el.alt=''; }
   stage.appendChild(el); players[i]=el; return el;
 }
 const pvV={pause(){players.forEach(e=>e.tagName==='VIDEO'&&e.pause());},classList:{contains(){return players.some(e=>e.classList.contains('on')&&e.tagName==='VIDEO');}},play(){const e=players[pvCur]; if(e&&e.tagName==='VIDEO') return e.play(); return Promise.resolve();}};
 let pvCur=-1;
+/* set a start state with no transition, flush it, then let the class change animate from it */
+const fromHere=(el,style)=>{ el.style.transition='none'; Object.assign(el.style,style); el.getBoundingClientRect(); el.style.transition=''; };
+/* change a layer's classes with no transition: the card's own fade carries the first appearance */
+const atOnce=(els,fn)=>{ els.forEach(e=>e&&(e.style.transition='none')); fn(); els.forEach(e=>e&&e.getBoundingClientRect()); els.forEach(e=>e&&(e.style.transition='')); };
+/* each project keeps its own layer, so a hand sweeping the list only ever reverses a fade in
+   place and never rewrites text that is still on its way out */
+function capLayer(i){
+  if(pvTxt[i]) return pvTxt[i]; const p=PROJECTS[i], t=document.createElement('div');
+  t.className='pv-txt'; t.setAttribute('aria-hidden','true');
+  const b=document.createElement('b'), r=document.createElement('i'), s=document.createElement('span');
+  b.textContent=p.t; r.textContent=`${p.role} · ${p.st}`; s.textContent=p.s; t.append(b,r,s);
+  pvCap.appendChild(t); pvTxt[i]=t; return t;
+}
+function caption(i,dir,animate){
+  const next=capLayer(i);
+  if(animate) fromHere(next,{transform:`translateY(${6*dir}px)`});
+  next.style.transform=''; next.classList.add('on'); next.removeAttribute('aria-hidden');
+  pvTxt.forEach(t=>{ if(!t||t===next||!t.classList.contains('on')) return;
+    t.classList.remove('on'); t.setAttribute('aria-hidden','true'); t.style.transform=animate?`translateY(${-4*dir}px)`:''; });
+}
+let landed=null;
+const MOVES=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');   /* the same gate as the CSS: outside it every swap is instant */
+const idle=e=>e.tagName==='VIDEO'&&setTimeout(()=>{ if(!e.classList.contains('on')&&!e.classList.contains('was')) e.pause(); },260);   /* it keeps playing while it fades */
+function settle(el){ landed=el; players.forEach(e=>{ if(e&&e!==el&&e.classList.contains('was')){ e.classList.remove('was'); idle(e); } }); }
+function swapTo(el,animate){
+  if(animate){ if(landed&&landed!==el) landed.classList.add('was'); fromHere(el,{filter:'blur(2px)'}); }
+  el.style.filter=''; el.classList.remove('was'); el.classList.add('on');
+  players.forEach(e=>{ if(!e||e===el||!e.classList.contains('on')) return; e.classList.remove('on'); idle(e); });
+  if(!animate||el===landed){ settle(el); return; }
+  const done=ev=>{ if(ev.target!==el||ev.propertyName!=='opacity') return; el.removeEventListener('transitionend',done); if(el.classList.contains('on')) settle(el); };
+  el.addEventListener('transitionend',done);
+}
 function show(i){
-  const p=PROJECTS[i]; pvT.textContent=p.t; pvS.textContent=p.s; pvR.textContent=`${p.role} · ${p.st}`;
   [...rows.children].forEach((li,j)=>li.classList.toggle('on',j===i));
   if(leadFor!==i){ leadFor=i; lead(i,true); }
-  if(pvCur===i) return; pvCur=i;
+  if(pvCur===i) return;
+  /* only a card already on screen moves; the first one simply appears */
+  const animate=preview.classList.contains('show')&&MOVES.matches, dir=i>pvCur?1:-1; pvCur=i;
+  capLayer(i); animate?caption(i,dir,true):atOnce(pvTxt,()=>caption(i,dir,false));
   const el=player(i);
-  players.forEach((e,j)=>{ if(!e) return; e.classList.toggle('on',j===i); if(e.tagName==='VIDEO'&&j!==i) e.pause(); });
   if(el.tagName==='VIDEO') el.play().catch(()=>{});
+  const swap=()=>animate?swapTo(el,true):atOnce(players,()=>swapTo(el,false));
+  /* the last clip stays up until this one has a frame to show, so the card is never blank */
+  const ready=el.tagName==='VIDEO'?el.readyState>=2:(el.complete&&el.naturalWidth>0);
+  if(ready) swap();
+  else { let done=false; const go=()=>{ if(done) return; done=true; if(pvCur===i) swap(); };
+    el.addEventListener(el.tagName==='VIDEO'?'loadeddata':'load',go,{once:true}); setTimeout(go,600); }
   /* the neighbours get their files while the reader is still here */
   [i-1,i+1].forEach(j=>{ if(PROJECTS[j]&&!players[j]) player(j); });
 }
@@ -1472,14 +1530,14 @@ function pressedDraw(opts){
 }
 
 
-  const MARKS={"Fostr": {"x": 1.1417282430213465, "y": 6.055008210180624, "s": 0.96}, "Halodoc": {"x": -1.1987977756892234, "y": 7.936018431495406, "s": 0.84}, "Conduit Commerce": {"x": 4.200116175856309, "y": 1.5476516812865497, "s": 0.93}, "Second Self": {"x": 1.092412019632414, "y": 48.66397765246451, "s": 2}, "Manus AI": {"x": 0.6637687969924817, "y": -0.3527699456975781, "s": 1.11}, "Olive": {"x": 21.35139280492899, "y": 1.1960239139515494, "s": 1.04}, "SomiaCX": {"x": 6.520696271929828, "y": -5.412130586883876, "s": 1.24}}, IMG={"Fostr": "/vinyl-lab/marks/fostr.png", "Halodoc": "/vinyl-lab/marks/halodoc-mark.png", "Conduit Commerce": "/vinyl-lab/marks/conduit-mark.png", "Second Self": "/vinyl-lab/marks/second-self.svg", "Manus AI": "/vinyl-lab/marks/manus-mark.svg", "Olive": "/vinyl-lab/marks/olive.png", "SomiaCX": "/vinyl-lab/marks/somiacx-mark.png"}, LAB={"Fostr": "#9ba69c", "Halodoc": "#A99939", "Conduit Commerce": "#340414", "Second Self": "#827a85", "Manus AI": "#1C1A17", "Olive": "#9ba69c", "SomiaCX": "#A99939"};
+  const MARKS={"Fostr": {"x": 1.1417282430213465, "y": 6.055008210180624, "s": 0.96}, "Halodoc": {"x": -1.1987977756892234, "y": 7.936018431495406, "s": 0.84}, "Conduit Commerce": {"x": 4.200116175856309, "y": 1.5476516812865497, "s": 0.93}, "Second Self": {"x": 1.092412019632414, "y": 48.66397765246451, "s": 2}, "Manus AI": {"x": 0.6637687969924817, "y": -0.3527699456975781, "s": 1.11}, "Olive": {"x": 21.35139280492899, "y": 1.1960239139515494, "s": 1.04}, "SomiaCX": {"x": 6.520696271929828, "y": -5.412130586883876, "s": 1.24}}, IMG={"Eden": "/videos/work-eden.jpg", "Fostr": "/vinyl-lab/marks/fostr.png", "Halodoc": "/vinyl-lab/marks/halodoc-mark.png", "Conduit Commerce": "/vinyl-lab/marks/conduit-mark.png", "Second Self": "/vinyl-lab/marks/second-self.svg", "Manus AI": "/vinyl-lab/marks/manus-mark.svg", "Olive": "/vinyl-lab/marks/olive.png", "SomiaCX": "/vinyl-lab/marks/somiacx-mark.png"}, LAB={"Fostr": "#9ba69c", "Halodoc": "#A99939", "Conduit Commerce": "#340414", "Second Self": "#827a85", "Manus AI": "#1C1A17", "Olive": "#9ba69c", "SomiaCX": "#A99939"};
   const hexRGB=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];};
   const PRESS=[
     {body:[16,15,18],lamp:-.7,lz:.3,spec:1.1,depth:1.8},{body:[158,172,160],lamp:-.7,lz:.55,spec:.7,trans:.8,light:true},{body:[22,21,25],lamp:-1.2,lz:.9,spec:.35,depth:1.2},
     {body:[136,126,140],lamp:-.7,lz:.55,spec:.75,trans:.6,light:true},{body:[14,13,16],lamp:-.4,lz:.28,spec:.9,pitch:2.2,depth:2.2},{body:[186,164,84],lamp:-.7,lz:.55,spec:.8,trans:.7,light:true},{body:[16,15,18],lamp:-.7,lz:.3,spec:1.1,depth:1.8}];
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=x=>x*x*(3-2*x);
-  /* her order for the shelf: Manus, Conduit, SomiaCX, Second Self, Fostr, then the rest */
-  const ORDER=['Manus AI','Conduit Commerce','SomiaCX','Second Self','Fostr'];
+  /* her order for the shelf: the same as the list */
+  const ORDER=['Eden','Manus AI','Second Self','Conduit Commerce','Olive','SomiaCX'];
   const LIST=ORDER.map(t=>PROJECTS.findIndex(p=>p.t===t)).filter(i=>i>=0).concat(PROJECTS.map((p,i)=>i).filter(i=>!ORDER.includes(PROJECTS[i].t)));
   const R=LIST.map((idx,i)=>{ const p=PROJECTS[idx]; const m=MARKS[p.t]||{x:0,y:0,s:1}, lab=LAB[p.t]||'#9ba69c';
     const el=document.createElement('div'); el.className='rec'; el.dataset.i=i; el.style.setProperty('--lab',lab);
@@ -1503,7 +1561,7 @@ function pressedDraw(opts){
   window.__cratePress=function(on){ const from=press, to=on?1:0; let t0=0; cancelAnimationFrame(pressRaf);
     (function g(t){ if(!t0) t0=t; const q=clamp((t-t0)/(on?460:380),0,1); press=from+(to-from)*(on?sm(q):sm(q)); layout(); if(q<1) pressRaf=requestAnimationFrame(g); })(performance.now()); };
   function layout(){ const W=crate.clientWidth, H=crate.clientHeight, fr=Math.round(pos), y=H/2-110; R.forEach((S,i)=>{ const d=i-pos, a=Math.abs(d); const el=S.el; el.style.zIndex=100-Math.round(a*10);
-      /* ONE RECORD ROLLS IN: Fostr rolls in from the right across the last word and parks; the others assemble behind it as the shelf settles */
+      /* ONE RECORD ROLLS IN: the first record rolls in from the right across the last word and parks; the others assemble behind it as the shelf settles */
       let dx=0, dy=0, rz=0, op=1, grow=1; if(i===0&&k<1){ const roll=sm(clamp(k/.55,0,1)); dx=(1-roll)*W*.95; rz=(1-roll)*-200; } else if(k<1){ const kk=sm(clamp((k-.45)/.55,0,1)); dx=(1-kk)*(-d*60); op=kk; }
       if(press>0&&i!==fr) dx+=(d<0?-1:1)*press*W*.9;
       const x=W/2-110+d*230, rot=clamp(d*45,-50,50), sc=1-Math.min(a,1)*.12; el.style.transform=`translate(${(x+dx).toFixed(1)}px,${(y+dy).toFixed(1)}px) perspective(1000px) rotateY(${-rot}deg) rotate(${rz.toFixed(1)}deg) scale(${(sc*grow).toFixed(4)})`; el.style.opacity=(a>2.2?0:1)*op;
@@ -1588,15 +1646,6 @@ function pressedDraw(opts){
   /* the vellum discs, laid across the hero. Everything above this layer is
      pointer transparent, so a drag started anywhere reaches the sheets. */
   import { mountSheets } from './sheets-gl.js';
-  import { mountLeaderPipe } from './pipe-gl.js';
-  /* the project leader, in the discs' material; without WebGL2 the dotted line stays */
-  /* mounted the first time the window is wide enough, at load or on a later widen (a browser
-     sidebar closed after load), so a page that opened narrow does not keep the dots */
-  let pipeTried=false;
-  function mountPipe(){ if(pipeTried||innerWidth<=900) return; pipeTried=true;
-    const lp=mountLeaderPipe(document.getElementById('leader-gl')); if(lp){ window.__leaderPipe=lp; document.querySelector('.panel').classList.add('pipe');
-    if(leadFor>=0) lead(leadFor,false); } }   /* the first row was measured before this module ran */
-  mountPipe(); if(!pipeTried) addEventListener('resize',mountPipe,{passive:true});
   /* TWELVE. The leftmost column of the sixteen sat under the wall by design and the wall
      grew into it; those four are gone, and the rest are fitted right of the wall's furthest
      reach at whatever window this is (see sheets-gl.js). */
