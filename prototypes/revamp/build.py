@@ -286,7 +286,7 @@ figcaption{font-size:12.5px;line-height:1.5;color:var(--ink3);margin-top:12px;ma
 
 /* thanks + more */
 .thanks{margin-top:96px;display:flex;gap:24px;align-items:center;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:24px 0}
-.thanks img.sig{width:118px;height:auto;flex:0 0 auto}
+.thanks img.sig{width:56px;height:auto;flex:0 0 auto}
 .thanks .sm-paper{display:none}
 [data-theme="dark"] .thanks .sm-ink{display:none}
 [data-theme="dark"] .thanks .sm-paper{display:block}
@@ -558,8 +558,8 @@ def TAKE(photos, points, cur=None):
 def NEXT(items):
     return CELLS([CELL(f'<div class="label">Next step {i+1:02d}</div><p style="color:var(--ink);margin-top:12px">{rich(t)}</p>') for i,t in enumerate(items)], 3)
 def THANKS():
-    return ('<div class="thanks"><img class="sig sm-ink" src="/jaz-signature.svg?v=ox1" alt="Jazlynn"><img class="sig sm-paper" src="/jaz-signature-paper.svg?v=ox1" alt=""><div><h3>Thanks for visiting!</h3>'
-            '<p>I design better than I summarize. Let\'s fix that over a call or interview. Reach out <a href="mailto:jazkurnz06@gmail.com">here</a>.</p></div></div>')
+    return ('<div class="thanks"><img class="sig sm-ink" src="/jaz-smile.png?v=smile1" alt="Jazlynn"><img class="sig sm-paper" src="/jaz-smile-paper.png?v=smile1" alt=""><div><h3>Thanks for visiting!</h3>'
+            '<p>I design better than I summarize. Reach out <a href="mailto:jazkurnz06@gmail.com">here</a>.</p></div></div>')
 
 PROJECTS = [
   dict(n='01', t='Fostr',            y='2026', href='https://fostr.page/', ext=True, s='Building the brand, landing site and internal platform from 0 to 1'),
@@ -578,7 +578,7 @@ def MORE(current):
 def HERO(n, name, logo, title, media_src, role, duration, team, results, toc, pad=False, bare=False, width=None):
     tocs=''.join(f'<a href="#{i}" class="{"g" if k%2 else ""}">{E(l)}</a>' for k,(i,l) in enumerate(toc))
     return f"""<header class="cs-hero"><div class="wrap">
-  <div class="eyebrow"><span class="label">Project {n}</span><img class="logo" src="{logo}" alt="{E(name)}"></div>
+  <div class="eyebrow"><img class="logo" src="{logo}" alt="{E(name)}"></div>
   <h1>{E(title)}</h1>
   <div class="toc">{tocs}</div>
   <div class="facts">
@@ -983,9 +983,8 @@ DIE_JS = """<script>
 FACES = ['bagels','camera','dog-beach','mun','snowboarding','teaching']
 FOCUS = ['Design engineering','Product design','Product management','HCI research','Brand and identity','Illustration and motion']
 WORKED = [  # dates from the resume (and the confirmed Eden / Halodoc dates); newest first
-  ('2026','Stealth Startup','Design engineer','Designing the HUD interface and shipping the iOS companion app for smartglasses.'),
-  ('2026','Fostr','Founding design engineer','Building the brand, landing site and internal platform from 0 to 1.'),
-  ('2026','Halodoc','Product intern','Designing the onboarding journey for AI Prescription on mobile, for 20M+ users.'),
+  ('2026','Eden','Design engineer','Designing the HUD interface and shipping the iOS companion app for smartglasses.'),
+  ('2026','Halodoc','Product Manager UX','Designing the onboarding journey for AI Prescription on mobile, for 20M+ users.'),
   ('2026','Conduit Commerce','Product design lead','Designing and shipping a B2B SaaS website for an AI feature launch.'),
   ('2025','Manus AI','Product design intern','Designing an AI community platform to drive adoption. Acquired by Meta.'),
   ('2024','SomiaCX','UX design intern','Architecting a unified UVP system for three financial subsidiaries of MUFG.'),
