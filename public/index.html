@@ -488,9 +488,10 @@ html.foot-in .hero-foot::before{opacity:0}
 }
 .rows .m-card{display:none}   /* .rows .m-card, not .m-card: the ".rows a" rule outranks a bare class and would show it on desktop */
 @media(max-width:900px){
-  .rows .m-card{display:block;margin:10px 0 28px;padding:12px;border-radius:20px;background:var(--plate);outline:1px solid var(--outline);outline-offset:-1px;text-decoration:none;color:inherit}
-  .m-card .st{display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--plate)}
+  .rows .m-card{display:block;margin:10px 0 28px;padding:12px;border-radius:20px;background:var(--plate);box-shadow:var(--float);text-decoration:none;color:inherit}
+  .m-card .st{display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#fff}
   .m-card img{width:100%;height:100%;object-fit:cover;display:block}
+.m-card img.cut{object-fit:contain}   /* a cut-out laptop is shown whole on its ground, never cropped to the card */
   [data-theme="dark"] .m-card .st{outline:1px solid var(--outline);outline-offset:-1px}
   .m-card .cap{display:none;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 4px 2px;font:500 12px var(--jak);letter-spacing:.01em;color:var(--ink3)}
   .m-card .cap b{font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1136,7 +1137,7 @@ const PROJECTS=[
 const rows=document.getElementById('rows'), tags=document.getElementById('tags');
 const pvCap=document.querySelector('#preview .pv-cap'), pvTxt=[];   /* one caption layer per project, made the first time it shows */
 rows.innerHTML=PROJECTS.map((p,i)=>`<li data-i="${i}" data-tags="${p.tags.join('|')}">
-  <a href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''}${p.cur?` data-cur="${p.cur}"`:''}>${p.t}${p.ext?' <span class="ext"><svg class="ext-arrow" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}</a><a class="m-card" href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''} tabindex="-1" aria-hidden="true"><span class="st"><img src="${p.img||''}" alt="" loading="lazy" decoding="async"></span><span class="cap"><b>${p.role}</b><i>${p.st}</i></span></a></li>`).join('');
+  <a href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''}${p.cur?` data-cur="${p.cur}"`:''}>${p.t}${p.ext?' <span class="ext"><svg class="ext-arrow" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}</a><a class="m-card" href="${p.href}"${p.ext?' target="_blank" rel="noopener"':''} tabindex="-1" aria-hidden="true"><span class="st"><img src="${p.img||''}"${p.va?' class="cut"':''} alt="" loading="lazy" decoding="async"></span><span class="cap"><b>${p.role}</b><i>${p.st}</i></span></a></li>`).join('');
 /* one axis a recruiter actually filters on: the role, the surface, the proof */
 const ALL=['0 → 1','Personal projects','AI','Mobile','Web'];
 tags.innerHTML=['All',...ALL].map((t,i)=>`<button aria-pressed="${i===0}">${t}</button>`).join('');
