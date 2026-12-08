@@ -380,7 +380,7 @@ html.foot-in .hero-foot::before{opacity:0}
 /* THE GOLDEN RULE: every card has the same padding on all four sides, so the recording is
    fitted to the stage, never the stage to the recording. Cover, not contain: a recording
    that is not 16:9 loses a sliver at its edges rather than leaving a gap. */
-.preview video,.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;visibility:hidden}
+.preview video,.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;visibility:hidden;background:#fff}   /* every clip carries the white ground, so a cut-out laptop covers the clip under it and two laptops never show at once */
 .preview video.on,.preview img.on{z-index:2;opacity:1;visibility:visible}
 .preview video.was,.preview img.was{z-index:1;opacity:1;visibility:visible;transition:none}   /* the last clip that fully landed holds underneath until the next one lands */
 /* THE SWAP. Every clip stays stacked and the next one fades in on top, so the card never cuts
@@ -1190,6 +1190,7 @@ function swapTo(el,animate){
   if(!animate||el===landed){ settle(el); return; }
   const done=ev=>{ if(ev.target!==el||ev.propertyName!=='opacity') return; el.removeEventListener('transitionend',done); if(el.classList.contains('on')) settle(el); };
   el.addEventListener('transitionend',done);
+  setTimeout(()=>{ el.removeEventListener('transitionend',done); if(el.classList.contains('on')&&landed!==el) settle(el); },300);   /* a fade cut short never fires transitionend: the held clip still clears */
 }
 function show(i){
   [...rows.children].forEach((li,j)=>li.classList.toggle('on',j===i));

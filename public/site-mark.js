@@ -23,6 +23,8 @@
     var st = document.createElement('style');
     st.id = 'site-mark-styles';
     st.textContent =
+      /* every page keeps the scrollbar's lane, scrolling or not, so the mark never slides sideways between pages */
+      'html{scrollbar-gutter:stable}' +
       'site-mark{display:inline-block;line-height:0;pointer-events:auto}' +
       'site-mark .sm{display:inline-block;text-decoration:none;line-height:0}' +
       'site-mark{position:relative}' +
