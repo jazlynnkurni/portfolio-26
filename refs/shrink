@@ -1,0 +1,23 @@
+#!/bin/zsh
+# shrink — newest screenshot -> refs/<name>.png at <=1400px on the long edge.
+#
+# WHY: a full-screen Retina grab is 3024x1964. In a long conversation the API caps every
+# image at 2000px per side and REJECTS the request otherwise -- silently, from Claude's
+# side. 21 of 22 pastes on 2026-09-03 died this way. Files in refs/ are read off disk and
+# downscaled first, so they always arrive.
+#
+#   ./refs/shrink            -> refs/ref-<n>.png
+#   ./refs/shrink hero       -> refs/hero.png
+setopt null_glob          # zsh: an unmatched glob is an ERROR by default, not an empty list
+set -e
+loc=$(defaults read com.apple.screencapture location 2>/dev/null || true)
+loc=${loc/#\~/$HOME}
+cands=( "${loc:+$loc}"/Screenshot*.png "${loc:+$loc}"/Screen\ Shot*.png
+        ~/Desktop/Screenshot*.png ~/Desktop/Screen\ Shot*.png ~/Downloads/Screenshot*.png )
+src=$(ls -t -- "${cands[@]}" 2>/dev/null | head -1)
+[ -z "$src" ] && { echo "no screenshot found in ${loc:-~/Desktop} or ~/Downloads"; exit 1; }
+name="${1:-ref-$(ls ~/Desktop/portfolio/refs/*.png 2>/dev/null | wc -l | tr -d ' ')}"
+out=~/Desktop/portfolio/refs/"$name".png
+sips -Z 1400 "$src" --out "$out" >/dev/null
+echo "$(basename "$src") -> refs/$name.png  ($(sips -g pixelWidth -g pixelHeight "$out" | awk '/pixel/{printf "%s ",$2}')px)"
+echo "tell Claude: refs/$name.png"

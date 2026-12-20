@@ -41,7 +41,8 @@
     /* the page change: the outgoing page softens and drops back, the incoming one comes forward out of the blur */
     'html.tab-leave body>*:not(#tabbar){transition:opacity .32s ease,filter .32s ease,transform .38s cubic-bezier(.22,1,.36,1);opacity:0;filter:blur(10px);transform:scale(.985)}' +
     '@keyframes tabIn{from{opacity:0;filter:blur(10px);transform:scale(1.015)}to{opacity:1;filter:none;transform:none}}' +
-    'html.tab-enter body>*:not(#tabbar){animation:tabIn .5s cubic-bezier(.22,1,.36,1) both}';
+    'html.tab-enter body>*:not(#tabbar){animation:tabIn .5s cubic-bezier(.22,1,.36,1) both}' +
+    '@media (min-width:641px){#tabbar{display:none}}';   /* mounted at phone width, a window widened later hides it */
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var bar = document.createElement('div'); bar.id = 'tabbar'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'Sections');   /* not a <nav>: the site's nav rules would pin it to the top */
